@@ -40,4 +40,44 @@ public class CartService
 
         return true;
     }
+
+    public bool TryUpdateQuantity(int productId, int newQuantity, out string error)
+    {
+        error = string.Empty;
+
+        if (newQuantity <= 0)
+        {
+            error = "Количество должно быть больше 0.";
+            return false;
+        }
+
+        var item = _items.FirstOrDefault(i => i.ProductId == productId);
+        if (item is null)
+        {
+            error = $"Товар с ID {productId} не найден в корзине.";
+            return false;
+        }
+
+        item.Quantity = newQuantity;
+        return true;
+    }
+
+    public bool TryRemoveItem(int productId, out string error)
+    {
+        error = string.Empty;
+
+        var item = _items.FirstOrDefault(i => i.ProductId == productId);
+        if (item is null)
+        {
+            error = $"Товар с ID {productId} не найден в корзине.";
+            return false;
+        }
+
+        _items.Remove(item);
+        return true;
+    }
+
+    public decimal GetTotal() => _items.Sum(i => i.LineTotal);
+
+    public void Clear() => _items.Clear();
 }
