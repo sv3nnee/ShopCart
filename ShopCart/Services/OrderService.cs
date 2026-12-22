@@ -8,12 +8,49 @@ namespace ShopCart.Services;
 public class OrderService
 {
     private readonly List<Order> _orders = new();
+    private int _nextOrderNumber = 1;
 
     public IReadOnlyList<Order> GetAll() => _orders;
 
-    // TODO (Блок 3, DarkLink1337): реализовать операции заказов:
-    // - оформить корзину в заказ (нельзя оформить пустую корзину), присвоить номер заказа
-    // - показать список заказов
-    // - показать состав конкретного заказа по номеру
-    // - изменить статус заказа (новый, выполнен, отменён)
+    public Order? FindByNumber(int orderNumber) =>
+        _orders.FirstOrDefault(o => o.OrderNumber == orderNumber);
+
+    public bool TryCreateOrder(IReadOnlyList<CartItem> cartItems, out Order? order, out string error)
+    {
+        order = null;
+        error = string.Empty;
+
+        if (cartItems.Count == 0)
+        {
+            error = "Нельзя оформить заказ: корзина пуста.";
+            return false;
+        }
+
+        var copiedItems = cartItems.Select(item => new CartItem
+        {
+            ProductId = item.ProductId,
+            ProductName = item.ProductName,
+            UnitPrice = item.UnitPrice,
+            Quantity = item.Quantity
+        }).ToList();
+
+        order = new Order
+        {
+            OrderNumber = _nextOrderNumber++,
+            CreatedAt = DateTime.Now,
+            Status = OrderStatus.New,
+            Items = copiedItems
+        };
+
+        _orders.Add(order);
+        return true;
+    }
+
+    public static string FormatStatus(OrderStatus status) => status switch
+    {
+        OrderStatus.New => "новый",
+        OrderStatus.Completed => "выполнен",
+        OrderStatus.Cancelled => "отменён",
+        _ => "неизвестен"
+    };
 }
