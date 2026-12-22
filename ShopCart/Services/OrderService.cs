@@ -46,6 +46,21 @@ public class OrderService
         return true;
     }
 
+    public bool TryChangeStatus(int orderNumber, OrderStatus newStatus, out string error)
+    {
+        error = string.Empty;
+
+        var order = FindByNumber(orderNumber);
+        if (order is null)
+        {
+            error = $"Заказ №{orderNumber} не найден.";
+            return false;
+        }
+
+        order.Status = newStatus;
+        return true;
+    }
+
     public static string FormatStatus(OrderStatus status) => status switch
     {
         OrderStatus.New => "новый",
