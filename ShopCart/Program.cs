@@ -21,7 +21,7 @@ while (true)
     switch (choice)
     {
         case "1":
-            RunCatalogMenu(catalogService);
+            RunCatalogMenu(catalogService, cartService);
             break;
         case "2":
             ShowPlaceholder("Корзина (Блок 2 — Rob707bib)", cartService.GetItems().Count);
@@ -38,7 +38,7 @@ while (true)
     }
 }
 
-static void RunCatalogMenu(CatalogService catalogService)
+static void RunCatalogMenu(CatalogService catalogService, CartService cartService)
 {
     while (true)
     {
@@ -46,6 +46,9 @@ static void RunCatalogMenu(CatalogService catalogService)
         Console.WriteLine("--- Каталог товаров ---");
         Console.WriteLine("1. Добавить товар");
         Console.WriteLine("2. Показать все товары");
+        Console.WriteLine("3. Изменить цену товара");
+        Console.WriteLine("4. Изменить название товара");
+        Console.WriteLine("5. Удалить товар");
         Console.WriteLine("0. Назад в главное меню");
         Console.Write("Выберите действие: ");
 
@@ -77,6 +80,61 @@ static void RunCatalogMenu(CatalogService catalogService)
 
             case "2":
                 PrintProducts(catalogService.GetAll());
+                break;
+
+            case "3":
+                Console.Write("Введите ID товара: ");
+                if (!int.TryParse(Console.ReadLine(), out var priceId))
+                {
+                    Console.WriteLine("Ошибка: некорректный ID.");
+                    break;
+                }
+
+                Console.Write("Введите новую цену: ");
+                if (!TryParsePositivePrice(Console.ReadLine(), out var newPrice))
+                {
+                    Console.WriteLine("Ошибка: введите корректное положительное число для цены.");
+                    break;
+                }
+
+                Console.WriteLine(catalogService.TryUpdatePrice(priceId, newPrice, out var priceError)
+                    ? "Цена товара обновлена."
+                    : $"Ошибка: {priceError}");
+                break;
+
+            case "4":
+                Console.Write("Введите ID товара: ");
+                if (!int.TryParse(Console.ReadLine(), out var nameId))
+                {
+                    Console.WriteLine("Ошибка: некорректный ID.");
+                    break;
+                }
+
+                Console.Write("Введите новое название: ");
+                var newName = Console.ReadLine();
+
+                Console.WriteLine(catalogService.TryUpdateName(nameId, newName, out var nameError)
+                    ? "Название товара обновлено."
+                    : $"Ошибка: {nameError}");
+                break;
+
+            case "5":
+                Console.Write("Введите ID товара для удаления: ");
+                if (!int.TryParse(Console.ReadLine(), out var deleteId))
+                {
+                    Console.WriteLine("Ошибка: некорректный ID.");
+                    break;
+                }
+
+                if (cartService.GetItems().Any(item => item.ProductId == deleteId))
+                {
+                    Console.WriteLine("Ошибка: нельзя удалить товар, пока он находится в корзине.");
+                    break;
+                }
+
+                Console.WriteLine(catalogService.TryDeleteProduct(deleteId, out var deleteError)
+                    ? "Товар удалён из каталога."
+                    : $"Ошибка: {deleteError}");
                 break;
 
             case "0":
