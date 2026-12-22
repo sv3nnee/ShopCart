@@ -3,7 +3,7 @@ using ShopCart.Services;
 namespace ShopCart.Menus;
 
 /// <summary>
-/// Консольное меню корзины (Блок 2 — Rob707bib, Issue #3).
+/// Консольное меню корзины (Блок 2 — Rob707bib, Issues #3 и #4).
 /// </summary>
 public static class CartMenu
 {
@@ -15,6 +15,9 @@ public static class CartMenu
             Console.WriteLine("--- Корзина ---");
             Console.WriteLine("1. Добавить товар в корзину");
             Console.WriteLine("2. Показать корзину");
+            Console.WriteLine("3. Изменить количество позиции");
+            Console.WriteLine("4. Удалить позицию из корзины");
+            Console.WriteLine("5. Показать итоговую стоимость");
             Console.WriteLine("0. Назад в главное меню");
             Console.Write("Выберите действие: ");
 
@@ -54,6 +57,43 @@ public static class CartMenu
                     PrintCart(cartService);
                     break;
 
+                case "3":
+                    Console.Write("Введите ID товара в корзине: ");
+                    if (!int.TryParse(Console.ReadLine(), out var editId))
+                    {
+                        Console.WriteLine("Ошибка: некорректный ID.");
+                        break;
+                    }
+
+                    Console.Write("Введите новое количество: ");
+                    if (!int.TryParse(Console.ReadLine(), out var newQty))
+                    {
+                        Console.WriteLine("Ошибка: введите целое число.");
+                        break;
+                    }
+
+                    Console.WriteLine(cartService.TryUpdateQuantity(editId, newQty, out var editError)
+                        ? "Количество обновлено."
+                        : $"Ошибка: {editError}");
+                    break;
+
+                case "4":
+                    Console.Write("Введите ID товара для удаления из корзины: ");
+                    if (!int.TryParse(Console.ReadLine(), out var removeId))
+                    {
+                        Console.WriteLine("Ошибка: некорректный ID.");
+                        break;
+                    }
+
+                    Console.WriteLine(cartService.TryRemoveItem(removeId, out var removeError)
+                        ? "Позиция удалена из корзины."
+                        : $"Ошибка: {removeError}");
+                    break;
+
+                case "5":
+                    Console.WriteLine($"Итоговая стоимость корзины: {cartService.GetTotal():F2} руб.");
+                    break;
+
                 case "0":
                     return;
 
@@ -78,5 +118,6 @@ public static class CartMenu
         {
             Console.WriteLine($"  ID: {item.ProductId} | {item.ProductName} | {item.UnitPrice:F2} руб. x {item.Quantity} = {item.LineTotal:F2} руб.");
         }
+        Console.WriteLine($"Итого: {cartService.GetTotal():F2} руб.");
     }
 }
