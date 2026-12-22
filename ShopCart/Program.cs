@@ -24,7 +24,7 @@ while (true)
             RunCatalogMenu(catalogService, cartService);
             break;
         case "2":
-            ShowPlaceholder("Корзина (Блок 2 — Rob707bib)", cartService.GetItems().Count);
+            ShopCart.Menus.CartMenu.Run(cartService, catalogService);
             break;
         case "3":
             ShowPlaceholder("Заказы (Блок 3 — DarkLink1337)", orderService.GetAll().Count);
