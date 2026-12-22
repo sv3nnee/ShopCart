@@ -43,5 +43,61 @@ public class CatalogService
         return true;
     }
 
-    // TODO (Issue #2, sv3nnee): реализовать изменение цены, изменение названия и удаление товара по ID.
+    public bool TryUpdatePrice(int id, decimal newPrice, out string error)
+    {
+        error = string.Empty;
+
+        if (newPrice <= 0)
+        {
+            error = "Новая цена должна быть больше 0.";
+            return false;
+        }
+
+        var product = FindById(id);
+        if (product is null)
+        {
+            error = $"Товар с ID {id} не найден.";
+            return false;
+        }
+
+        product.Price = newPrice;
+        return true;
+    }
+
+    public bool TryUpdateName(int id, string? newName, out string error)
+    {
+        error = string.Empty;
+
+        var trimmedName = newName?.Trim() ?? string.Empty;
+        if (string.IsNullOrEmpty(trimmedName))
+        {
+            error = "Новое название не может быть пустым.";
+            return false;
+        }
+
+        var product = FindById(id);
+        if (product is null)
+        {
+            error = $"Товар с ID {id} не найден.";
+            return false;
+        }
+
+        product.Name = trimmedName;
+        return true;
+    }
+
+    public bool TryDeleteProduct(int id, out string error)
+    {
+        error = string.Empty;
+
+        var product = FindById(id);
+        if (product is null)
+        {
+            error = $"Товар с ID {id} не найден.";
+            return false;
+        }
+
+        _products.Remove(product);
+        return true;
+    }
 }
