@@ -173,8 +173,3 @@ static void PrintProducts(IReadOnlyList<Product> products)
         Console.WriteLine($"  ID: {product.Id} | {product.Name} | {product.Price:F2} руб.");
     }
 }
-
-static void ShowPlaceholder(string sectionName, int currentCount)
-{
-    Console.WriteLine($"[{sectionName}] Пока не реализовано. Записей в памяти: {currentCount}.");
-}
