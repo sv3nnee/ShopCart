@@ -27,7 +27,7 @@ while (true)
             ShopCart.Menus.CartMenu.Run(cartService, catalogService);
             break;
         case "3":
-            ShowPlaceholder("Заказы (Блок 3 — DarkLink1337)", orderService.GetAll().Count);
+            ShopCart.Menus.OrderMenu.Run(orderService, cartService);
             break;
         case "0":
             Console.WriteLine("Выход из программы.");
